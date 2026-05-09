@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
-import '../controllers/auth_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../providers/auth_provider.dart';
 import '../widgets/google_button.dart';
 
-class LoginView extends StatefulWidget {
+class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
 
   @override
-  State<LoginView> createState() => _LoginViewState();
+  ConsumerState<LoginView> createState() => _LoginViewState();
 }
 
-class _LoginViewState extends State<LoginView>
+class _LoginViewState extends ConsumerState<LoginView>
     with SingleTickerProviderStateMixin {
-  final AuthController _controller = AuthController();
   late AnimationController _bgController;
+
   late Animation<Alignment> _topAlignment;
+
   late Animation<Alignment> _bottomAlignment;
 
   @override
   void initState() {
     super.initState();
+
     _bgController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 5),
@@ -42,13 +46,14 @@ class _LoginViewState extends State<LoginView>
   @override
   void dispose() {
     _bgController.dispose();
+
     super.dispose();
   }
 
-  void _handleLogin() async {
-    setState(() {});
-    final user = await _controller.signInWithGoogle();
-    setState(() {});
+  Future<void> _handleLogin() async {
+    final controller = ref.read(authControllerProvider.notifier);
+
+    final user = await controller.signInWithGoogle();
 
     if (user != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -57,11 +62,12 @@ class _LoginViewState extends State<LoginView>
           backgroundColor: const Color(0xFF34A853),
         ),
       );
-      // Navigator.pushReplacementNamed(context, '/home');
-    } else if (_controller.errorMessage != null && mounted) {
+
+      Navigator.pushReplacementNamed(context, 'home');
+    } else if (controller.errorMessage != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_controller.errorMessage!),
+          content: Text(controller.errorMessage!),
           backgroundColor: const Color(0xFFEA4335),
         ),
       );
@@ -70,15 +76,22 @@ class _LoginViewState extends State<LoginView>
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = ref.watch(authControllerProvider);
+
+    final controller = ref.read(authControllerProvider.notifier);
+
     return Scaffold(
       body: AnimatedBuilder(
         animation: _bgController,
+
         builder: (context, _) {
           return Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: _topAlignment.value,
+
                 end: _bottomAlignment.value,
+
                 colors: const [
                   Color(0xFF000000),
                   Color(0xFF0a0a1a),
@@ -87,19 +100,23 @@ class _LoginViewState extends State<LoginView>
                 ],
               ),
             ),
+
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
+
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
+
                   children: [
-                    // Logo animado
                     const Icon(
                       Icons.lock_rounded,
                       size: 80,
                       color: Color(0xFF4285F4),
                     ),
+
                     const SizedBox(height: 24),
+
                     const Text(
                       'Bienvenido',
                       style: TextStyle(
@@ -108,26 +125,33 @@ class _LoginViewState extends State<LoginView>
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+
                     const SizedBox(height: 8),
+
                     const Text(
                       'Inicia sesión para continuar a tu cuenta',
                       style: TextStyle(color: Colors.white54, fontSize: 16),
                     ),
+
                     const SizedBox(height: 60),
-                    // Botón de Google
+
                     GoogleSignInButton(
                       onPressed: _handleLogin,
-                      isLoading: _controller.isLoading,
+                      isLoading: isLoading.isLoading,
                     ),
+
                     const SizedBox(height: 40),
+
                     const Text(
                       'Al continuar, aceptas nuestros Términos de Servicio y Política de Privacidad',
                       style: TextStyle(color: Colors.white54, fontSize: 16),
                     ),
-                    if (_controller.errorMessage != null) ...[
+
+                    if (controller.errorMessage != null) ...[
                       const SizedBox(height: 16),
+
                       Text(
-                        _controller.errorMessage!,
+                        controller.errorMessage!,
                         style: const TextStyle(
                           color: Color(0xFFEA4335),
                           fontSize: 14,
