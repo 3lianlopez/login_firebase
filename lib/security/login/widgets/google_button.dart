@@ -75,6 +75,7 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton>
                 ),
                 boxShadow: [
                   BoxShadow(
+                    // ignore: deprecated_member_use
                     color: Colors.blue.withOpacity(0.3),
                     blurRadius: 20,
                     spreadRadius: 2,

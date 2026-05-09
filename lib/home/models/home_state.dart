@@ -1,0 +1,12 @@
+/// Estado de la pantalla principal.
+class HomeState {
+  final int selectedIndex;
+
+  const HomeState({this.selectedIndex = 0});
+
+  HomeState copyWith({int? selectedIndex}) {
+    return HomeState(
+      selectedIndex: selectedIndex ?? this.selectedIndex,
+    );
+  }
+}
