@@ -7,6 +7,7 @@ import 'package:login_firebase/home/widgets/action_grid/action_grid.dart';
 import 'package:login_firebase/home/widgets/quick_summary/quick_summary_section.dart';
 import 'package:login_firebase/home/widgets/home_bottom_nav.dart';
 import 'package:login_firebase/home/widgets/scan_fab.dart';
+import 'package:login_firebase/map/gas_stations_screen.dart';
 import 'package:login_firebase/shopping/views/shopping_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -34,7 +35,7 @@ class HomeScreen extends ConsumerWidget {
       case 1:
         return const ShoppingScreen();
       case 3:
-        return const Center(child: Text('Mapa próximamente'));
+        return const MapScreen();
       case 4:
         return const Center(child: Text('Perfil próximamente'));
       default:
